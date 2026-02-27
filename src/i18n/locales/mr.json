@@ -90,7 +90,12 @@
     "shop": "दुकान",
     "wishlist": "इच्छा यादी",
     "cart": "कार्ट",
-    "farmerContact": "शेतकरी संपर्क"
+    "farmerContact": "शेतकरी संपर्क",
+    "marketIntelligence": "बाजार बुद्धिमत्ता",
+    "exchange": "देवाणघेवाण",
+    "labour": "मजुरी",
+    "marketAI": "बाजार AI",
+    "more": "अधिक"
   },
   "retailer": {
     "title": "किरकोळ विक्रेता डॅशबोर्ड",
@@ -114,7 +119,16 @@
     "contactFarmers": "शेतकऱ्यांशी संपर्क साधा",
     "viewProfile": "प्रोफाइल पहा",
     "addForConsumer": "ग्राहकांसाठी जोडा",
-    "createListings": "यादी तयार करा"
+    "createListings": "यादी तयार करा",
+    "categories": "श्रेणी",
+    "all": "सर्व",
+    "connectFarmers": "शेतकऱ्यांशी जोडा",
+    "shopAll": "सर्व खरेदी करा",
+    "market": "बाजार",
+    "aiAssistant": "AI सहाय्यक",
+    "reportSection": "अहवाल विभाग",
+    "submitReports": "अहवाल सबमिट करा",
+    "shareConnect": "शेअर करा आणि जोडा"
   },
   "dashboard": {
     "selectRole": "आपली भूमिका निवडा",
@@ -151,7 +165,23 @@
     "connectBuyers": "खरेदीदारांशी जुडा",
     "news": "बातम्या",
     "industryUpdates": "उद्योग अपडेट",
-    "policyBenefits": "धोरण फायदे"
+    "policyBenefits": "धोरण फायदे",
+    "volatilityAnalysis": "अस्थिरता आणि विक्री विंडो",
+    "labourExchange": "मजूर देवाणघेवाण",
+    "postWork": "काम आवश्यकता पोस्ट करा"
+  },
+  "weather": {
+    "title": "हवामान",
+    "loading": "हवामान लोड होत आहे...",
+    "humidity": "आर्द्रता",
+    "wind": "वारा",
+    "feelsLike": "जाणवते",
+    "refresh": "रीफ्रेश"
+  },
+  "footer": {
+    "tagline": "शेतकऱ्यांना बाजार, खरेदीदार आणि ज्ञानाशी जोडणे.",
+    "allRights": "सर्व हक्क राखीव.",
+    "madeWith": "भारतीय शेतकऱ्यांसाठी प्रेमाने बनवले"
   },
   "orders": {
     "orderHistory": "ऑर्डर इतिहास"

@@ -1,18 +1,9 @@
-import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { useAuthStore } from './store/authStore';
 import { SocketProvider } from './context/SocketContext';
 import { Toaster } from 'react-hot-toast';
 import './i18n'; // Initialize i18n
-
-// Voice Assistant Components
-import VoiceButton from './components/VoiceButton';
-import speechEngine from './utils/voice/speechEngine';
-import registrationHandler from './utils/voice/registrationHandler';
-import loginHandler from './utils/voice/loginHandler';
-import navigationHandler from './utils/voice/navigationHandler';
-import featureScanner from './utils/voice/featureScanner';
-import languageSupport from './utils/voice/languageSupport';
 
 // Auth Pages
 import Login from './pages/auth/Login';
@@ -30,13 +21,19 @@ import WeatherForecast from './pages/farmer/WeatherForecast';
 import WasteManagement from './pages/farmer/WasteManagement';
 import ChatBot from './pages/farmer/ChatBot';
 import Posts from './pages/common/Posts';
-import FutureDemand from './pages/farmer/FutureDemand';
+import MarketIntelligencePage from './pages/farmer/MarketIntelligencePage';
 import RetailerContact from './pages/farmer/RetailerContact';
 import GovernmentSchemes from './pages/farmer/GovernmentSchemes';
 
 import Negotiation from './pages/farmer/Negotiation';
 import AgricultureProducts from './pages/farmer/AgricultureProducts';
 import ConsumerListings from './pages/farmer/ConsumerListings';
+import ExchangeRequestForm from './pages/farmer/ExchangeRequestForm';
+import MySentRequests from './pages/farmer/MySentRequests';
+import MyReceivedRequests from './pages/farmer/MyReceivedRequests';
+import MyDisputes from './pages/farmer/MyDisputes';
+import FindLabour from './pages/farmer/FindLabour';
+import AdminDisputeDashboard from './pages/admin/AdminDisputeDashboard';
 
 // Retailer Pages
 import RetailerDashboard from './pages/retailer/RetailerDashboard';
@@ -58,6 +55,8 @@ import ConsumerChatBot from './pages/consumer/ChatBot';
 
 import ConsumerShop from './pages/consumer/ConsumerShop';
 import Wishlist from './pages/consumer/Wishlist';
+import Checkout from './pages/consumer/Checkout';
+import OrderConfirmation from './pages/consumer/OrderConfirmation';
 
 // Common Pages
 import Profile from './pages/common/Profile';
@@ -87,182 +86,6 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 function App() {
   const { isAuthenticated, user } = useAuthStore();
   const navigate = useNavigate();
-  const location = useLocation();
-  const [currentPage, setCurrentPage] = useState('home');
-
-  /**
-   * Initialize voice assistant system
-   */
-  useEffect(() => {
-    try {
-      // Initialize speech engine
-      if (!speechEngine.recognition) {
-        console.warn('[App] Speech Recognition not available in this browser');
-        return;
-      }
-
-      console.log('[App] Initializing Voice Assistant System...');
-
-      // Set default language
-      languageSupport.setLanguage('en-IN');
-      speechEngine.setLanguage('en-IN');
-
-      // Set navigation callback for navigationHandler
-      navigationHandler.setNavigateCallback((route) => {
-        console.log('[App] Navigating to:', route);
-        navigate(route);
-      });
-
-      // Initialize feature scanner to auto-detect navigation links
-      featureScanner.scanFeatures();
-      console.log('[App] Feature Scanner initialized with', featureScanner.getFeatures().length, 'features');
-
-      // Setup master transcript listener
-      const handleMasterTranscript = (data) => {
-        if (!data.isFinal) return;
-
-        const transcript = data.transcript.toLowerCase();
-        console.log('[App] Voice Input:', transcript);
-
-        // Determine current page based on URL
-        const pathname = location.pathname;
-        let pageType = 'navigation';
-
-        if (pathname.includes('/register')) {
-          pageType = 'registration';
-        } else if (pathname.includes('/login')) {
-          pageType = 'login';
-        }
-
-        // Route to appropriate handler
-        try {
-          if (pageType === 'registration') {
-            registrationHandler.handleTranscript(transcript);
-          } else if (pageType === 'login') {
-            loginHandler.handleTranscript(transcript);
-          } else {
-            // Default to navigation
-            navigationHandler.handleCommand(transcript);
-          }
-        } catch (error) {
-          console.error('[App] Error routing voice input:', error);
-        }
-      };
-
-      speechEngine.onTranscript(handleMasterTranscript);
-
-      console.log('[App] Voice Assistant System initialized successfully');
-
-      // Cleanup on unmount
-      return () => {
-        console.log('[App] Cleaning up Voice Assistant System');
-        speechEngine.stop();
-      };
-    } catch (error) {
-      console.error('[App] Error initializing Voice Assistant:', error);
-    }
-  }, [navigate]);
-
-  /**
-   * Update feature scanner when route changes
-   */
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    // Update current page type
-    const pathname = location.pathname;
-    if (pathname.includes('/register')) {
-      setCurrentPage('registration');
-    } else if (pathname.includes('/login')) {
-      setCurrentPage('login');
-    } else {
-      setCurrentPage('home');
-    }
-
-    // Rescan features after navigation
-    setTimeout(() => {
-      featureScanner.rescan();
-      console.log('[App] Features rescanned after navigation');
-    }, 500);
-  }, [location.pathname]);
-
-  /**
-   * Register/unregister form fields based on current page
-   */
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    const pathname = location.pathname;
-
-    // Registration page setup
-    if (pathname.includes('/register')) {
-      setTimeout(() => {
-        // Get all inputs on the page
-        const inputs = document.querySelectorAll('input');
-        const select = document.querySelector('select');
-
-        // Find inputs by type or order
-        let nameInput = null;
-        let emailInput = null;
-        let passwordInput = null;
-
-        inputs.forEach(input => {
-          if (input.type === 'text' && !nameInput) {
-            nameInput = input; // First text input is name
-          } else if (input.type === 'email' && !emailInput) {
-            emailInput = input;
-          } else if (input.type === 'password' && !passwordInput) {
-            passwordInput = input;
-          }
-        });
-
-        if (nameInput || emailInput || passwordInput || select) {
-          registrationHandler.registerFormFields({
-            nameInput,
-            emailInput,
-            passwordInput,
-            sectionSelect: select,
-          });
-          console.log('[App] Registration form fields registered');
-        }
-      }, 300);
-
-      return () => {
-        registrationHandler.unregisterFormFields();
-        console.log('[App] Registration form fields unregistered');
-      };
-    }
-
-    // Login page setup
-    if (pathname.includes('/login')) {
-      setTimeout(() => {
-        const inputs = document.querySelectorAll('input');
-
-        // Find inputs by type
-        let emailInput = null;
-        let passwordInput = null;
-
-        inputs.forEach(input => {
-          if (input.type === 'email' && !emailInput) {
-            emailInput = input;
-          } else if (input.type === 'password' && !passwordInput) {
-            passwordInput = input;
-          }
-        });
-
-        if (emailInput || passwordInput) {
-          loginHandler.registerFormFields({
-            emailInput,
-            passwordInput,
-          });
-          console.log('[App] Login form fields registered');
-        }
-      }, 300);
-
-      return () => {
-        loginHandler.unregisterFormFields();
-        console.log('[App] Login form fields unregistered');
-      };
-    }
-  }, [location.pathname]);
 
   return (
     <SocketProvider>
@@ -292,9 +115,10 @@ function App() {
           }}
         />
 
-        {/* Global Page Layout with Grass Background */}
+        {/* Global Page Layout */}
         <div className="flex flex-col min-h-screen relative overflow-x-hidden">
 
+          {/* ── Page content – z-10 keeps it above all decoratives ── */}
           <div className="flex-grow z-10 pb-32">
             <Routes>
               {/* Public Routes */}
@@ -355,9 +179,9 @@ function App() {
                   <Posts />
                 </ProtectedRoute>
               } />
-              <Route path="/farmer/future-demand" element={
+              <Route path="/farmer/market-intelligence" element={
                 <ProtectedRoute allowedRoles={['farmer']}>
-                  <FutureDemand />
+                  <MarketIntelligencePage />
                 </ProtectedRoute>
               } />
               <Route path="/farmer/retailers" element={
@@ -378,6 +202,36 @@ function App() {
               <Route path="/farmer/negotiation" element={
                 <ProtectedRoute allowedRoles={['farmer']}>
                   <Negotiation />
+                </ProtectedRoute>
+              } />
+              <Route path="/farmer/exchange/new" element={
+                <ProtectedRoute allowedRoles={['farmer', 'retailer']}>
+                  <ExchangeRequestForm />
+                </ProtectedRoute>
+              } />
+              <Route path="/farmer/exchanges/sent" element={
+                <ProtectedRoute allowedRoles={['farmer', 'retailer']}>
+                  <MySentRequests />
+                </ProtectedRoute>
+              } />
+              <Route path="/farmer/exchanges/received" element={
+                <ProtectedRoute allowedRoles={['farmer', 'retailer']}>
+                  <MyReceivedRequests />
+                </ProtectedRoute>
+              } />
+              <Route path="/farmer/disputes" element={
+                <ProtectedRoute allowedRoles={['farmer', 'retailer']}>
+                  <MyDisputes />
+                </ProtectedRoute>
+              } />
+              <Route path="/farmer/find-labour" element={
+                <ProtectedRoute allowedRoles={['farmer']}>
+                  <FindLabour />
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/disputes" element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <AdminDisputeDashboard />
                 </ProtectedRoute>
               } />
 
@@ -474,6 +328,16 @@ function App() {
                   <Wishlist />
                 </ProtectedRoute>
               } />
+              <Route path="/checkout" element={
+                <ProtectedRoute>
+                  <Checkout />
+                </ProtectedRoute>
+              } />
+              <Route path="/order-confirmation/:id" element={
+                <ProtectedRoute>
+                  <OrderConfirmation />
+                </ProtectedRoute>
+              } />
 
               {/* Common Routes */}
               <Route path="/products" element={
@@ -537,28 +401,35 @@ function App() {
             </Routes>
           </div>
 
-          {/* Global Grass SVG Element */}
-          <div className="absolute bottom-0 left-0 w-full h-[120px] z-0 pointer-events-none overflow-hidden">
-            <svg className="w-full h-full block" viewBox="0 0 1000 100" preserveAspectRatio="none">
-              <path fill="#81C784" d="M0,100 C150,80 350,110 500,70 C650,30 850,90 1000,60 L1000,100 L0,100 Z" />
-              <path fill="#66BB6A" d="M0,100 C200,90 400,60 600,90 C800,120 900,50 1000,80 L1000,100 L0,100 Z" />
-              {/* Animated front layer via inline style tag since it uses keyframes */}
-              <style>{`
-                @keyframes windWave {
-                  0% { transform: translateX(0) scaleY(1); }
-                  100% { transform: translateX(-2%) scaleY(1.05); }
-                }
-                .grass-front {
-                  fill: #4CAF50;
-                  animation: windWave 10s ease-in-out infinite alternate;
-                }
-              `}</style>
-              <path className="grass-front" d="M0,100 C250,100 450,80 650,100 C850,120 950,90 1000,100 L1000,120 L0,120 Z" />
-            </svg>
+          {/* ── Sky background (z-0) ── */}
+          <div className="farm-sky-bg" />
+
+          {/* ── Clouds (z-1) — 3 layers drifting at different speeds ── */}
+          <div className="farm-clouds">
+            <div className="farm-cloud farm-cloud-1">
+              <svg width="130" height="52" viewBox="0 0 120 48" fill="none">
+                <ellipse cx="60" cy="30" rx="48" ry="16" fill="white" opacity="0.45" />
+                <ellipse cx="40" cy="24" rx="26" ry="13" fill="white" opacity="0.42" />
+                <ellipse cx="78" cy="26" rx="22" ry="11" fill="white" opacity="0.42" />
+                <ellipse cx="55" cy="20" rx="20" ry="11" fill="white" opacity="0.5" />
+              </svg>
+            </div>
+            <div className="farm-cloud farm-cloud-2">
+              <svg width="95" height="38" viewBox="0 0 120 48" fill="none">
+                <ellipse cx="60" cy="30" rx="48" ry="15" fill="white" opacity="0.35" />
+                <ellipse cx="42" cy="23" rx="24" ry="11" fill="white" opacity="0.35" />
+                <ellipse cx="76" cy="25" rx="19" ry="10" fill="white" opacity="0.38" />
+              </svg>
+            </div>
+            <div className="farm-cloud farm-cloud-3">
+              <svg width="75" height="30" viewBox="0 0 120 48" fill="none">
+                <ellipse cx="60" cy="28" rx="42" ry="13" fill="white" opacity="0.28" />
+                <ellipse cx="44" cy="23" rx="20" ry="9" fill="white" opacity="0.28" />
+              </svg>
+            </div>
           </div>
 
-          {/* Voice Button Component */}
-          <VoiceButton navigate={navigate} currentPage={currentPage} />
+
         </div>
       </div>
     </SocketProvider>

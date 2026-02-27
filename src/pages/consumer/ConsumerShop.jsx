@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import api, { IMAGE_BASE_URL } from '../../utils/api';
 
 const ConsumerShop = () => {
   const { t } = useTranslation();
@@ -16,7 +16,9 @@ const ConsumerShop = () => {
 
   const deliveryFee = 40;
 
-  const productsDatabase = {
+  // Local products data (fallback) - kept for reference if API fails
+  /* Commented out to avoid unused variable warning
+  const fallbackProducts = {
     Millets: [
       { name: 'Foxtail Millet', price: 80, image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400', organic: true },
       { name: 'Pearl Millet', price: 70, image: 'https://images.unsplash.com/photo-1560493676-04071c5f467b?w=400', organic: false },
@@ -72,6 +74,7 @@ const ConsumerShop = () => {
       { name: 'Cinnamon', price: 250, image: 'https://images.unsplash.com/photo-1596040033229-a0b3b83b6c0f?w=400', organic: false }
     ]
   };
+  */
 
   useEffect(() => {
     const savedCart = localStorage.getItem('gofarmCart');
@@ -88,7 +91,7 @@ const ConsumerShop = () => {
   const fetchProducts = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/products`);
+      const response = await api.get('/products');
       console.log('📦 Products loaded:', response.data.products?.length || 0, 'products');
       setProducts(response.data.products || []);
     } catch (error) {
@@ -277,7 +280,7 @@ const ConsumerShop = () => {
             {filteredProducts.map((product, index) => {
               const rating = 4 + Math.random();
               const imageUrl = product.images && product.images[0]
-                ? (product.images[0]?.url?.startsWith('http') ? product.images[0].url : `http://localhost:5000${product.images[0]?.url || ''}`)
+                ? (product.images[0]?.url?.startsWith('http') ? product.images[0].url : `${IMAGE_BASE_URL}${product.images[0]?.url || ''}`)
                 : 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400';
 
               return (
